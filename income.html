@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income & Expense Tracker</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+.container{
+    max-width:700px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+h1{
+    text-align:center;
+    color:#333;
+}
+input,select,button{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    font-size:16px;
+}
+button{
+    background:#007BFF;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+button:hover{
+    background:#0056b3;
+}
+.income{
+    color:green;
+}
+.expense{
+    color:red;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+table th,table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+.summary{
+    display:flex;
+    justify-content:space-between;
+    margin-top:20px;
+    font-size:20px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Income & Expense Tracker</h1>
+
+<select id="type">
+<option value="Income">Income</option>
+<option value="Expense">Expense</option>
+</select>
+
+<input type="text" id="description" placeholder="Description">
+
+<input type="number" id="amount" placeholder="Amount">
+
+<button onclick="addTransaction()">Add Transaction</button>
+
+<div class="summary">
+<div class="income">
+Income: ₹<span id="income">0</span>
+</div>
+
+<div class="expense">
+Expense: ₹<span id="expense">0</span>
+</div>
+
+<div>
+Balance: ₹<span id="balance">0</span>
+</div>
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Amount</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody id="tableBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+function saveData(){
+localStorage.setItem("transactions",JSON.stringify(transactions));
+}
+
+function addTransaction(){
+
+let type=document.getElementById("type").value;
+let desc=document.getElementById("description").value;
+let amount=parseFloat(document.getElementById("amount").value);
+
+if(desc=="" || isNaN(amount)){
+alert("Please enter valid data");
+return;
+}
+
+transactions.push({
+type:type,
+desc:desc,
+amount:amount
+});
+
+saveData();
+
+document.getElementById("description").value="";
+document.getElementById("amount").value="";
+
+displayData();
+
+}
+
+function deleteTransaction(index){
+
+transactions.splice(index,1);
+
+saveData();
+
+displayData();
+
+}
+
+function displayData(){
+
+let body=document.getElementById("tableBody");
+
+body.innerHTML="";
+
+let income=0;
+let expense=0;
+
+transactions.forEach((item,index)=>{
+
+if(item.type=="Income")
+income+=item.amount;
+else
+expense+=item.amount;
+
+body.innerHTML+=`
+<tr>
+<td>${item.type}</td>
+<td>${item.desc}</td>
+<td>₹${item.amount}</td>
+<td><button onclick="deleteTransaction(${index})">Delete</button></td>
+</tr>
+`;
+
+});
+
+document.getElementById("income").innerHTML=income;
+document.getElementById("expense").innerHTML=expense;
+document.getElementById("balance").innerHTML=income-expense;
+
+}
+
+displayData();
+
+</script>
+
+</body>
+</html>
