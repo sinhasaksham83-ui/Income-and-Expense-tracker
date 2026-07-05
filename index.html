@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline Music Player</title>
+<style>
+body{font-family:Arial;background:#20242b;color:#fff;display:flex;justify-content:center;padding:30px}
+#p{width:420px;background:#2d333b;padding:20px;border-radius:12px}button,input,select{width:100%;margin:6px 0;padding:8px}#row{display:flex;gap:6px}#row button{flex:1}
+</style></head><body><div id=p>
+<h2>Offline Music Player</h2>
+<input type=file id=f multiple accept="audio/*">
+<select id=list size=8></select>
+<div id=row><button id=prev>⏮</button><button id=play>▶️</button><button id=next>⏭</button></div>
+<div id=row><button id=shuffle>🔀</button><button id=repeat>Repeat:Off</button><button id=remove>🗑</button></div>
+<input type=range id=seek value=0 min=0 max=100>
+<div><span id=cur>0:00</span> / <span id=dur>0:00</span></div>
+<label>Volume<input type=range id=vol min=0 max=1 step=.01 value=1></label>
+<audio id=a></audio>
+</div>
+<script>
+let songs=[],i=0,rep=false;
+const a=document.getElementById('a'),L=list;
+const fmt=s=>{s=Math.floor(s||0);return~~(s/60)+":"+String(s%60).padStart(2,"0")}
+function load(n){if(!songs.length)return;i=n;a.src=songs[i].u;L.selectedIndex=i;a.play();play.textContent="⏸"}
+f.onchange=e=>{[...e.target.files].forEach(x=>{songs.push({n:x.name,u:URL.createObjectURL(x)});let o=new Option(x.name);L.add(o)});if(songs.length&& !a.src)load(0);f.value=""}
+list.onchange=()=>load(L.selectedIndex);
+play.onclick=()=>{if(!a.src)return;a.paused?(a.play(),play.textContent="⏸"):(a.pause(),play.textContent="▶️")}
+prev.onclick=()=>songs.length&&load((i-1+songs.length)%songs.length)
+next.onclick=()=>songs.length&&load((i+1)%songs.length)
+shuffle.onclick=()=>{songs.sort(()=>Math.random()-.5);L.innerHTML="";songs.forEach(s=>L.add(new Option(s.n)));load(0)}
+repeat.onclick=()=>{rep=!rep;repeat.textContent="Repeat:"+(rep?"On":"Off")}
+remove.onclick=()=>{if(!songs.length)return;songs.splice(i,1);L.remove(i);if(!songs.length){a.pause();a.removeAttribute("src");return}load(Math.min(i,songs.length-1))}
+a.onloadedmetadata=()=>{seek.max=a.duration;dur.textContent=fmt(a.duration)}
+a.ontimeupdate=()=>{seek.value=a.currentTime;cur.textContent=fmt(a.currentTime)}
+seek.oninput=()=>a.currentTime=seek.value;
+vol.oninput=()=>a.volume=vol.value;
+a.onended=()=>rep?load(i):next.onclick();
+document.onkeydown=e=>{if(e.code=="Space"){e.preventDefault();play.onclick()}if(e.key=="ArrowRight")next.onclick();if(e.key=="ArrowLeft")prev.onclick();}
+</script></body></html>
